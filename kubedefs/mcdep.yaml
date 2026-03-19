@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webmc
+  labels:
+    app: webmc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webmc
+  template:
+    metadata:
+      labels:
+        app: webmc
+  spec:
+      containers:
+      - name: webmc
+        image: memcached
+        ports:
+        - name: webmc-port
+        containerPort: 11211

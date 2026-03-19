@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webdb
+  labels:
+    app: webdb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webdb
+  template:
+    metadata:
+      labels:
+        app: webdb
+  spec:
+      containers:
+      - name: webdb
+        image: vprocontainers/vprofiledb
+        volumeMounts:
+        - name: webdb-data
+          mountPath: /var/lib/mysql  
+        ports:
+        - name: webdb-port
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: db-pass
+        volumes:
+         - name: webdb-data
+           persistentVolumeClaim:
+             claimName: db-pv-claim  
+
+        initContainers:   
+          - name: busybox         
+            image: busybox:latest
+            args: ["rm", "-rf", "/var/lib/mysql/lost+found"]
+            volumeMounts:
+            - name: webdb-data
+              mountPath: /var/lib/mysql
+                       

@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webrmq
+  labels:
+    app: webrmq
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webrmq
+  template:
+    metadata:
+      labels:
+        app: webrmq
+  spec:
+      containers:
+      - name: webrmq
+        image: rabbitmq
+        ports:
+        - name: webrmq-port
+        - containerPort: 5672
+        env:
+        - name: RABBITMQ_DEFAULT_PASS
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: rmq-pass
+        - name: RABBITMQ_DEFAULT_USER
+          value: "guest"             
